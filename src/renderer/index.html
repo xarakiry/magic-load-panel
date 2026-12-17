@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:">
+  <title>Magic Load Panel</title>
+  <link rel="stylesheet" href="../../node_modules/@fontsource-variable/inter/index.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell" id="shell">
+  <header class="top">
+    <div class="brand">
+      <div class="logo"><i></i><i></i><i></i></div>
+      <div class="brand-text">
+        <div class="host" id="host">—</div>
+        <div class="sub" id="sub">—</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn" id="pinBtn" title="Закрепить панель">
+        <svg viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+      </button>
+      <button class="icon-btn" id="closeBtn" title="Скрыть (Esc)">
+        <svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <span class="tab-indicator" id="tabIndicator"></span>
+    <button data-tab="overview" class="active">Обзор</button>
+    <button data-tab="procs">Процессы</button>
+    <button data-tab="sensors">Сенсоры</button>
+    <button data-tab="settings">Настройки</button>
+  </nav>
+
+  <main class="views">
+    <!-- ============================== OVERVIEW -->
+    <section class="view active" data-view="overview">
+      <div class="tiles">
+        <div class="tile" style="--c: var(--cpu)">
+          <canvas class="tile-chart" id="tc-cpu"></canvas>
+          <div class="tile-head"><span class="dot"></span>CPU</div>
+          <div class="tile-val"><span id="t-cpu">–</span><small>%</small></div>
+          <div class="tile-sub" id="t-cpu-sub">—</div>
+        </div>
+        <div class="tile" style="--c: var(--gpu)">
+          <canvas class="tile-chart" id="tc-gpu"></canvas>
+          <div class="tile-head"><span class="dot"></span>GPU</div>
+          <div class="tile-val"><span id="t-gpu">–</span><small>%</small></div>
+          <div class="tile-sub" id="t-gpu-sub">—</div>
+        </div>
+        <div class="tile" style="--c: var(--ram)">
+          <canvas class="tile-chart" id="tc-ram"></canvas>
+          <div class="tile-head"><span class="dot"></span>RAM</div>
+          <div class="tile-val"><span id="t-ram">–</span><small>%</small></div>
+          <div class="tile-sub" id="t-ram-sub">—</div>
+        </div>
+        <div class="tile" style="--c: var(--net)">
+          <canvas class="tile-chart" id="tc-net"></canvas>
+          <div class="tile-head"><span class="dot"></span>Сеть</div>
+          <div class="tile-val"><span id="t-net">–</span><small id="t-net-u"></small></div>
+          <div class="tile-sub" id="t-net-sub">—</div>
+        </div>
+      </div>
+
+      <article class="card" style="--c: var(--cpu)">
+        <header class="card-h">
+          <div class="card-t"><h3>Процессор</h3><p id="cpu-model">—</p></div>
+          <span class="badge" id="cpu-temp">—</span>
+        </header>
+        <div class="chart-wrap"><canvas id="ch-cpu"></canvas></div>
+        <div class="legend">
+          <span><i style="background: var(--cpu)"></i>Всего</span>
+          <span><i style="background: var(--sys)"></i>Система</span>
+        </div>
+        <div class="cores" id="cores"></div>
+        <div class="stats">
+          <div class="stat"><span>Частота</span><b id="cpu-freq">—</b></div>
+          <div class="stat"><span>User / Sys</span><b id="cpu-us">—</b></div>
+          <div class="stat"><span>Load avg</span><b id="cpu-la">—</b></div>
+          <div class="stat"><span>Процессы</span><b id="cpu-procs">—</b></div>
+        </div>
+      </article>
+
+      <article class="card" style="--c: var(--gpu)" id="gpu-card">
+        <header class="card-h">
+          <div class="card-t"><h3>Видеокарта</h3><p id="gpu-name">—</p></div>
+          <span class="badge" id="gpu-temp">—</span>
+        </header>
+        <div class="chart-wrap"><canvas id="ch-gpu"></canvas></div>
+        <div class="legend">
+          <span><i style="background: var(--gpu)"></i>Загрузка</span>
+          <span><i style="background: var(--vram)"></i>VRAM</span>
+        </div>
+        <div class="meters">
+          <div class="meter" style="--c: var(--vram)">
+            <div class="meter-row"><span>Видеопамять</span><b id="gpu-vram">—</b></div>
+            <div class="track"><div class="fill" id="gpu-vram-bar"></div></div>
+          </div>
+          <div class="meter" style="--c: var(--up)">
+            <div class="meter-row"><span>Потребление</span><b id="gpu-power">—</b></div>
+            <div class="track"><div class="fill" id="gpu-power-bar"></div></div>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>Ядро</span><b id="gpu-clock">—</b></div>
+          <div class="stat"><span>Память</span><b id="gpu-mclock">—</b></div>
+          <div class="stat"><span>Вентилятор</span><b id="gpu-fan">—</b></div>
+          <div class="stat"><span>P‑state</span><b id="gpu-pstate">—</b></div>
+        </div>
+        <p class="foot" id="gpu-foot"></p>
+      </article>
+
+      <article class="card" style="--c: var(--ram)">
+        <header class="card-h">
+          <div class="card-t"><h3>Память</h3><p id="mem-total">—</p></div>
+          <span class="badge plain" id="mem-pct">—</span>
+        </header>
+        <div class="chart-wrap short"><canvas id="ch-mem"></canvas></div>
+        <div class="stack" id="mem-stack">
+          <i class="seg" id="ms-used" style="background: var(--ram)"></i>
+          <i class="seg" id="ms-cache" style="background: var(--cache)"></i>
+        </div>
+        <div class="legend wide">
+          <span><i style="background: var(--ram)"></i>Приложения <b id="mem-used">—</b></span>
+          <span><i style="background: var(--cache)"></i>Кэш <b id="mem-cache">—</b></span>
+          <span><i class="hollow"></i>Свободно <b id="mem-free">—</b></span>
+        </div>
+        <div class="meter" style="--c: var(--swap)">
+          <div class="meter-row"><span>Подкачка</span><b id="mem-swap">—</b></div>
+          <div class="track"><div class="fill" id="mem-swap-bar"></div></div>
+        </div>
+      </article>
+
+      <article class="card" style="--c: var(--net)">
+        <header class="card-h">
+          <div class="card-t"><h3>Сеть</h3><p id="net-iface">—</p></div>
+        </header>
+        <div class="chart-wrap"><canvas id="ch-net"></canvas></div>
+        <div class="duo">
+          <div class="duo-item" style="--c: var(--net)"><span>↓ Загрузка</span><b id="net-rx">—</b><small id="net-rx-t">—</small></div>
+          <div class="duo-item" style="--c: var(--up)"><span>↑ Отдача</span><b id="net-tx">—</b><small id="net-tx-t">—</small></div>
+        </div>
+      </article>
+
+      <article class="card" style="--c: var(--disk)">
+        <header class="card-h">
+          <div class="card-t"><h3>Диски</h3><p id="disk-dev">—</p></div>
+          <span class="badge plain" id="disk-busy">—</span>
+        </header>
+        <div class="chart-wrap"><canvas id="ch-disk"></canvas></div>
+        <div class="duo">
+          <div class="duo-item" style="--c: var(--disk)"><span>Чтение</span><b id="disk-r">—</b></div>
+          <div class="duo-item" style="--c: var(--write)"><span>Запись</span><b id="disk-w">—</b></div>
+        </div>
+        <div class="fs-list" id="fs-list"></div>
+      </article>
+      <div class="bottom-space"></div>
+    </section>
+
+    <!-- ============================== PROCESSES -->
+    <section class="view" data-view="procs">
+      <div class="toolbar">
+        <label class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="procSearch" placeholder="Поиск по имени или команде" spellcheck="false">
+        </label>
+        <div class="seg" id="procSort">
+          <button data-v="cpu">CPU</button><button data-v="mem">Память</button><button data-v="name">Имя</button>
+        </div>
+      </div>
+      <div class="toolbar2">
+        <label class="switch-row"><input type="checkbox" class="switch" id="procGroup"><span>Группировать по приложению</span></label>
+        <span class="muted" id="procCount"></span>
+      </div>
+      <div class="plist-head"><span>Процесс</span><span>CPU</span><span>Память</span></div>
+      <div class="plist" id="plist"><div class="empty">Собираю данные…</div></div>
+    </section>
+
+    <!-- ============================== SENSORS -->
+    <section class="view" data-view="sensors">
+      <div id="sensors"></div>
+      <div class="bottom-space"></div>
+    </section>
+
+    <!-- ============================== SETTINGS -->
+    <section class="view" data-view="settings">
+      <div class="preview-wrap">
+        <div class="preview-cap">Так это выглядит в верхней панели</div>
+        <div class="topbar-mock">
+          <span class="mock-clock">12:00</span>
+          <span class="mock-item"><img id="pv-icon" alt=""><span id="pv-label"></span></span>
+        </div>
+      </div>
+      <h4 class="sec">Показывать в трее</h4>
+      <div id="trayGroups"></div>
+
+      <h4 class="sec">Иконка</h4>
+      <div class="row">
+        <div class="seg full" data-setting="iconMode">
+          <button data-v="bars">Индикаторы</button><button data-v="cpu-history">График CPU</button><button data-v="gpu-history">График GPU</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="seg full" data-setting="iconColor">
+          <button data-v="color">Цветная</button><button data-v="mono">Монохромная</button>
+        </div>
+      </div>
+
+      <h4 class="sec">Обновление</h4>
+      <div class="row">
+        <div class="seg full" data-setting="interval">
+          <button data-v="500">0.5 с</button><button data-v="1000">1 с</button><button data-v="2000">2 с</button><button data-v="3000">3 с</button>
+        </div>
+      </div>
+
+      <h4 class="sec">Система</h4>
+      <div class="opt">
+        <div><b>Запускать при входе</b><p>Добавит ярлык в ~/.config/autostart</p></div>
+        <input type="checkbox" class="switch" data-setting-bool="autostart">
+      </div>
+      <div class="opt">
+        <div><b>Не скрывать панель</b><p>Панель остаётся открытой при клике мимо</p></div>
+        <input type="checkbox" class="switch" data-setting-bool="pinned">
+      </div>
+      <button class="danger" id="quitBtn">Выйти из Magic Load Panel</button>
+      <p class="about" id="about"></p>
+      <div class="bottom-space"></div>
+    </section>
+  </main>
+</div>
+<script src="../shared/catalog.js"></script>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
